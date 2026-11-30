@@ -101,7 +101,7 @@ button{cursor:pointer}
 .live.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:6px;vertical-align:1px}
 
 /* ---------- Stepper ---------- */
-.stepper{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding-block:14px 4px}
+.stepper{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding-block:14px 4px}
 .stepper button{border:0;background:transparent;padding:0;display:grid;gap:6px;text-align:left}
 .stepper i{display:block;height:5px;border-radius:999px;background:var(--panel-2)}
 .stepper .on i{background:var(--lime)}
@@ -180,12 +180,25 @@ textarea{min-height:90px;resize:vertical}
 .entry .del.arm{background:var(--bad);color:#1A0B09;border-color:var(--bad)}
 .t-startup{background:var(--good-bg);color:var(--good)} .t-sheets{background:var(--blue-bg);color:var(--blue)} .t-reject{background:var(--bad-bg);color:var(--bad)}
 .t-bit{background:var(--lime);color:var(--on-lime)} .t-spoil{background:var(--warn-bg);color:var(--warn)} .t-down{background:var(--panel-2);color:var(--ink)} .t-note{background:var(--panel-2);color:var(--muted)} .t-shift{background:rgba(180,224,122,.16);color:var(--lime-hi)}
+.t-bitcheck{background:rgba(74,143,219,.22);color:#A9CDF4}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.thumb{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg);padding:0;display:block;max-width:100%}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(11,22,40,.85);color:#F2F6FA;font-size:18px;line-height:1}
+.thumbs.sm{grid-template-columns:repeat(4,56px);margin-top:8px}
+.thumbs.sm .thumb{width:56px;height:56px}
+label.btn{cursor:pointer}
+label.btn.off{opacity:.4;pointer-events:none}
+.lightbox{position:fixed;inset:0;z-index:60;background:rgba(5,10,20,.95);display:grid;grid-template-rows:minmax(0,1fr) auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;margin:auto;min-height:0}
+.lbbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;padding-top:12px;color:var(--muted);font-size:14px}
+.lbbar span{margin-right:auto}
 .day{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:14px 2px 6px}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:14px}
 
 /* ---------- Dashboard ---------- */
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.jump{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.jump{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .jump button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 4px;display:grid;justify-items:center;gap:6px;font-size:12px;font-weight:600}
 .jump b{font-family:var(--font-display);font-size:24px;color:var(--lime);line-height:1}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
@@ -282,7 +295,7 @@ main.dash{padding-block:14px calc(96px + env(safe-area-inset-bottom,0px));displa
     <div class="tiles" id="dashTiles"></div>
     <div><span class="eyebrow" style="display:block;margin:4px 2px 8px">Go to a step</span>
       <div class="jump">
-        <button data-step="0"><b>01</b>Start-up</button><button data-step="1"><b>02</b>Tooling</button><button data-step="2"><b>03</b>Cut</button><button data-step="3"><b>04</b>Inspect</button><button data-step="4"><b>05</b>Close out</button>
+        <button data-step="0"><b>01</b>Start-up</button><button data-step="1"><b>02</b>Tooling</button><button data-step="2"><b>03</b>Bit check</button><button data-step="3"><b>04</b>Cut</button><button data-step="4"><b>05</b>Inspect</button><button data-step="5"><b>06</b>Close out</button>
       </div></div>
     <div><span class="eyebrow" style="display:block;margin:4px 2px 8px">Latest entries</span><ul class="entries" id="recent"></ul></div>
   </main>
@@ -302,7 +315,7 @@ main.dash{padding-block:14px calc(96px + env(safe-area-inset-bottom,0px));displa
         <label class="f"><span>Search</span><input type="text" id="histQ" placeholder="Project, batch, note…"></label>
       </div>
       <div class="row" style="justify-content:space-between"><span class="note" id="histCount">0 entries</span><button class="btn small lime" id="exportCsv">Send CSV</button></div>
-      <p class="note">Entries are saved on this phone only. Send the CSV to the SOP owner at the end of every week, then delete old entries.</p>
+      <p class="note">Entries and bit photos are saved on this phone only. Send the CSV (and any bit photos, from the photo viewer) to the SOP owner at the end of every week, then delete old entries.</p>
     </div>
     <div id="histList"></div>
   </main>
@@ -314,6 +327,7 @@ main.dash{padding-block:14px calc(96px + env(safe-area-inset-bottom,0px));displa
   <a href="#history" data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</a>
 </div></nav>
 <div class="toast" id="toast" hidden role="status"></div>
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-label="Bit photo"><img id="lbImg" alt="Bit check photo"><div class="lbbar"><span id="lbCap"></span><button class="btn small" id="lbShare" hidden>Share photo</button><button class="btn small lime" id="lbClose">Close</button></div></div>
 
 <script>
 (() => {
@@ -328,7 +342,7 @@ const dayLabel = k => { if (k === today()) return 'Today'; const y = new Date();
 const store = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-const TYPES = { startup: 'Start-up', sheets: 'Sheets', reject: 'Reject', bit: 'Bit change', spoil: 'Spoilboard', down: 'Downtime', note: 'Note', shift: 'Shift end' };
+const TYPES = { startup: 'Start-up', sheets: 'Sheets', reject: 'Reject', bit: 'Bit change', spoil: 'Spoilboard', down: 'Downtime', note: 'Note', shift: 'Shift end', bitcheck: 'Bit check' };
 const CHECKS = [
   ['Extraction on', 'Hood brushes down, ducts clear'],
   ['Spoilboard flat, vacuum holding', 'Open table area masked'],
@@ -339,11 +353,13 @@ const CHECKS = [
   ['Board dry and flat', 'Batch number noted']
 ];
 const QC = [['Face paper', 'Clean, sharp line'], ['Back paper', 'Fully severed'], ['Gypsum core', 'Solid, not crumbled'], ['Cutout corners', 'No tear-out'], ['Position and size', 'Within tolerance']];
+const BITCHECK = [['Cutting edges', 'Sharp, no chipped or cracked diamond tips'], ['Flutes', 'Clean, no packed gypsum dust'], ['Shank', 'No scoring or rust where the collet grips'], ['Runs true', 'No wobble when jogged at low speed'], ['Collet and nut', 'Clean, no dust in the taper']];
 const BITREASON = ['Reached change limit', 'Rough cuts / worn', 'Chipped edge', 'Broken'];
 const DOWN = ['Bit change', 'Spoilboard work', 'Vacuum / hold-down', 'Extraction', 'Program / file issue', 'Material', 'Machine fault', 'Other'];
 const STEPS = [
   { key: 'startup', label: 'Start-up', title: 'Start-up check', sub: 'Tick all seven at the machine before the first sheet.' },
   { key: 'tool', label: 'Tooling', title: 'Bit and spoilboard', sub: 'Confirm the bit in the spindle and the spoilboard condition.' },
+  { key: 'bitcheck', label: 'Bit check', title: 'Check the bit', sub: 'Inspect the DRB-190 and photograph its cutting edges.' },
   { key: 'cut', label: 'Cut', title: 'Cut and count', sub: 'Log every sheet as it comes off the table.' },
   { key: 'inspect', label: 'Inspect', title: 'Inspect parts', sub: 'First part of every sheet, top and bottom.' },
   { key: 'close', label: 'Close out', title: 'Close out shift', sub: 'Log downtime, leave a handover note, end the shift.' }
@@ -354,8 +370,8 @@ const S = { entries: [], current: null, bitLogs: [], me: null, names: {}, step: 
 const PRESET = ['Rene Sepulveda', 'Jacob Cantu', 'Sarah Bryant'];
 let opMode = PRESET.includes(S.operator) ? S.operator : (S.operator ? '__other' : '');
 try { S.session = JSON.parse(store.get('n100.session') || 'null'); } catch (e) { S.session = null; }
-const startup = new Set(), qc = {};
-let db = null, user = null, dl = null, bitUnsub = null, localId = 0;
+const startup = new Set(), qc = {}, bc = { r: {}, cond: '', photos: [], busy: false };
+let assets = null, db = null, user = null, dl = null, bitUnsub = null, localId = 0;
 
 const nm = id => S.names[id] || (id && id === S.me ? 'You' : 'Operator');
 const who = e => (e && e.operator) || nm(e && e.by);
@@ -403,11 +419,14 @@ function summary(e) {
     case 'spoil': return (e.action || 'Spoilboard') + (e.thickness ? ' · ' + e.thickness + ' left' : '') + (e.note ? ' · ' + e.note : '');
     case 'down': return (e.minutes || 0) + ' min · ' + (e.reason || 'Downtime') + (e.note ? ' · ' + e.note : '');
     case 'note': return (e.text || '') + p;
+    case 'bitcheck': return (e.condition === 'Replace' ? 'Replace now' : e.condition === 'Worn' ? 'Worn, watch it' : 'Good') + ' · ' + (e.failed && e.failed.length ? 'Failed: ' + e.failed.join(', ') : 'All checks pass') + (e.sheetsAt != null ? ' · at ' + e.sheetsAt + ' sheets' : '') + (e.photos && e.photos.length ? ' · ' + e.photos.length + (e.photos.length > 1 ? ' photos' : ' photo') : '') + (e.note ? ' · ' + e.note : '');
     case 'shift': return (e.shift || '') + ' shift closed · ' + (e.sheets || 0) + ' sheets · ' + (e.rejects || 0) + ' rejects · ' + (e.downtime || 0) + ' min down' + (e.handover ? ' · ' + e.handover : '');
   }
   return '';
 }
-const entryHTML = (e, del) => `<li class="entry"><span class="tag t-${esc(e.type)}">${esc(TYPES[e.type] || e.type)}</span><div><div class="sum">${esc(summary(e))}</div><div class="meta">${esc(tm(e.at))} · ${esc(who(e))}</div></div>${del ? `<button class="del" data-del="${esc(e.id)}">Delete</button>` : '<span></span>'}</li>`;
+const photoSrc = p => p && typeof p.id === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(p.id) ? '/_blob/' + p.id : (p && typeof p.d === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.d) ? p.d : '');
+const thumbsHTML = e => Array.isArray(e.photos) && e.photos.length ? `<div class="thumbs sm">${e.photos.map((p, i) => { const src = photoSrc(p); return src ? `<button type="button" class="thumb" data-view-photo="${esc(e.id)}:${i}" aria-label="Open photo ${i + 1}"><img src="${esc(src)}" alt="Bit photo ${i + 1}" loading="lazy"></button>` : ''; }).join('')}</div>` : '';
+const entryHTML = (e, del) => `<li class="entry"><span class="tag t-${esc(e.type)}">${esc(TYPES[e.type] || e.type)}</span><div><div class="sum">${esc(summary(e))}</div><div class="meta">${esc(tm(e.at))} · ${esc(who(e))}</div>${thumbsHTML(e)}</div>${del ? `<button class="del" data-del="${esc(e.id)}">Delete</button>` : '<span></span>'}</li>`;
 function ringSVG(size, r, stroke, frac, color) {
   const C = 2 * Math.PI * r;
   return `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--panel-2)" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${Math.min(1, frac) * C} ${C}"/></svg>`;
@@ -426,7 +445,7 @@ function route() {
   const h = location.hash.slice(1);
   let v = 'start';
   if (h === 'dash' || h === 'history') v = h;
-  else if (/^step[1-5]$/.test(h)) { v = 'step'; S.step = Number(h.slice(4)) - 1; }
+  else if (/^step[1-6]$/.test(h)) { v = 'step'; S.step = Number(h.slice(4)) - 1; }
   document.querySelectorAll('[data-view]').forEach(s => s.classList.toggle('show', s.dataset.view === v));
   $('#tabs').hidden = !(v === 'dash' || v === 'history');
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === v));
@@ -531,7 +550,31 @@ function renderStep() {
       <div class="two"><label class="f"><span>Thickness left</span><input type="text" name="thickness" maxlength="20" placeholder="optional"></label><label class="f"><span>Note</span><input type="text" name="note" maxlength="200" placeholder="optional"></label></div>
       <button class="btn" type="submit">Log spoilboard work</button></form>`;
     $('#spLast').textContent = sp ? 'Last: ' + S.current.spoilAction + ' ' + dt(sp) + '. Re-zero Z after any skim.' : 'No record yet. Log the next skim or replacement.';
-    next.innerHTML = (hasBit() ? 'Start cutting ' : 'Log a bit to continue ') + ARROW; next.disabled = !hasBit();
+    next.innerHTML = (hasBit() ? 'Check the bit ' : 'Log a bit to continue ') + ARROW; next.disabled = !hasBit();
+  }
+  if (key === 'bitcheck') {
+    if (fresh) body.innerHTML = `<div class="panel" id="bcBit"></div>
+      <div class="checks" id="bcList">${BITCHECK.map((q, i) => `<div class="qcrow" id="bc${i}"><div><b>${q[0]}</b><small>${q[1]}</small></div><div class="pf" role="group" aria-label="${q[0]}"><button type="button" data-bc="${i}" data-v="ok" aria-pressed="false">Pass</button><button type="button" data-bc="${i}" data-v="no" aria-pressed="false">Fail</button></div></div>`).join('')}</div>
+      <div class="panel" style="display:grid;gap:10px"><span class="eyebrow">Condition</span>
+        <div class="seg" id="bcCond" role="group" aria-label="Bit condition"><button type="button" data-cond="Good">Good</button><button type="button" data-cond="Worn">Worn, watch</button><button type="button" data-cond="Replace">Replace now</button></div></div>
+      <div class="panel" style="display:grid;gap:12px">
+        <div class="row" style="justify-content:space-between"><span class="eyebrow">Photos of the bit</span><span class="note mono" id="bcCount">0 / 4</span></div>
+        <div class="thumbs" id="bcThumbs"></div>
+        <div class="two"><label class="btn lime" for="bcCam" id="bcCamL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take photo</label><label class="btn" for="bcLib" id="bcLibL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Upload photo</label></div>
+        <input type="file" id="bcCam" accept="image/*" capture="environment" hidden>
+        <input type="file" id="bcLib" accept="image/*" multiple hidden>
+        <p class="note">Shoot the cutting edges close up and side-on, in good light. Up to 4 photos.</p>
+      </div>
+      <label class="f"><span>Note</span><input type="text" id="bcNote" maxlength="240" placeholder="What you saw"></label>
+      <div id="bcOut"></div>
+      <button class="btn lime" id="bcSave" disabled>Log bit check</button>
+      <div><span class="eyebrow" style="display:block;margin:4px 2px 8px">Recent bit checks</span><ul class="entries" id="bcRecent"></ul></div>`;
+    const st = bitStatus();
+    $('#bcBit').innerHTML = hasBit() ? `<span class="eyebrow">Bit in spindle</span><p style="margin-top:6px"><b>Amana DRB-190</b> · <span class="mono">${sheetsOnBit()}</span>${S.current.limit ? ' / ' + esc(S.current.limit) : ''} sheets · <span class="pill ${st.cls}">${esc(st.text)}</span></p>` : '<div class="banner warn">No bit logged yet. Log the bit in step 02 first.</div>';
+    renderBC();
+    const bl = S.entries.filter(e => e.type === 'bitcheck').slice(0, 4);
+    $('#bcRecent').innerHTML = bl.length ? bl.map(e => entryHTML(e, false)).join('') : '<li class="empty">No bit checks yet.</li>';
+    next.innerHTML = (shiftEntries().some(e => e.type === 'bitcheck') ? 'Start cutting ' : 'Skip to cutting ') + ARROW; next.disabled = false;
   }
   if (key === 'cut') {
     if (fresh) body.innerHTML = `<div class="counter"><small>Sheets this shift</small><b class="mono" id="cutN">0</b><span class="note" id="cutBit"></span>
@@ -574,6 +617,11 @@ function renderStep() {
 
 /* step interactions */
 $('#stepBody').addEventListener('click', async e => {
+  const bcb = e.target.closest('[data-bc]'); if (bcb) { const i = Number(bcb.dataset.bc); bc.r[i] = bc.r[i] === bcb.dataset.v ? undefined : bcb.dataset.v; renderBC(); return; }
+  const cnd = e.target.closest('[data-cond]'); if (cnd) { bc.cond = bc.cond === cnd.dataset.cond ? '' : cnd.dataset.cond; renderBC(); return; }
+  const rm = e.target.closest('[data-rm]'); if (rm) { const p = bc.photos.splice(Number(rm.dataset.rm), 1)[0]; if (p) URL.revokeObjectURL(p.url); renderBC(); return; }
+  const gs = e.target.closest('[data-goto-step]'); if (gs) { goStep(Number(gs.dataset.gotoStep)); return; }
+  if (e.target.closest('#bcSave')) { await saveBitCheck(); return; }
   const c = e.target.closest('#suList [data-c]'); if (c) { const i = Number(c.dataset.c); startup.has(i) ? startup.delete(i) : startup.add(i); renderStep(); return; }
   const b = e.target.closest('#bitForm [data-b]'); if (b) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); $('#bitSave').disabled = [...document.querySelectorAll('#bitForm [data-b]')].some(x => x.getAttribute('aria-pressed') !== 'true'); return; }
   const sp = e.target.closest('#spSeg [data-a]'); if (sp) { document.querySelectorAll('#spSeg button').forEach(x => x.setAttribute('aria-pressed', x === sp ? 'true' : 'false')); return; }
@@ -609,6 +657,71 @@ $('#stepBody').addEventListener('submit', async e => {
   } catch (er) { toast(er && er.code === 'quota_exceeded' ? 'Log is full: export and clear old entries' : 'Not saved. Try again.', true); }
   btn.disabled = false; renderStep();
 });
+function renderBC() {
+  if (!$('#bcList')) return;
+  BITCHECK.forEach((_, i) => { const r = $('#bc' + i); r.classList.toggle('rej', bc.r[i] === 'no'); r.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', bc.r[i] === b.dataset.v ? 'true' : 'false')); });
+  document.querySelectorAll('#bcCond button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cond === bc.cond ? 'true' : 'false'));
+  $('#bcThumbs').innerHTML = bc.photos.length ? bc.photos.map((p, i) => `<div class="thumb"><img src="${esc(p.url)}" alt="Bit photo ${i + 1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i + 1}">×</button></div>`).join('') : '<p class="note" style="grid-column:1/-1">No photos yet.</p>';
+  $('#bcCount').textContent = bc.photos.length + ' / 4';
+  const full = bc.photos.length >= 4; ['#bcCamL', '#bcLibL'].forEach(s => $(s).classList.toggle('off', full));
+  const marked = BITCHECK.every((_, i) => bc.r[i]), fails = BITCHECK.filter((_, i) => bc.r[i] === 'no').length;
+  const out = $('#bcOut');
+  if (bc.cond === 'Replace' || fails) out.innerHTML = `<div class="banner bad">${bc.cond === 'Replace' ? 'Replace the bit now.' : fails + (fails > 1 ? ' checks' : ' check') + ' failed.'} Log this check, then log the bit change in Tooling.<div style="margin-top:10px"><button type="button" class="btn small" data-goto-step="1">Go to Tooling</button></div></div>`;
+  else if (bc.cond === 'Worn') out.innerHTML = '<div class="banner warn">Bit is wearing. Watch the cut edges and plan a change soon.</div>';
+  else out.innerHTML = marked && bc.cond === 'Good' ? '<div class="banner ok">Bit is good. Log the check and start cutting.</div>' : '';
+  const sv = $('#bcSave'); sv.disabled = bc.busy || !marked || !bc.cond;
+  if (!bc.busy) sv.textContent = !marked ? 'Mark all 5 checks' : !bc.cond ? 'Pick the condition' : 'Log bit check' + (bc.photos.length ? ' with ' + bc.photos.length + (bc.photos.length > 1 ? ' photos' : ' photo') : '');
+}
+function shrink(file, max, q) {
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/jpeg', q); };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); };
+    img.src = u;
+  });
+}
+const toDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+$('#stepBody').addEventListener('change', async e => {
+  if (e.target.id !== 'bcCam' && e.target.id !== 'bcLib') return;
+  const files = [...e.target.files]; e.target.value = '';
+  for (const f of files) {
+    if (bc.photos.length >= 4) { toast('Up to 4 photos per check', true); break; }
+    try { const blob = await shrink(f, 1600, .82); bc.photos.push({ blob, url: URL.createObjectURL(blob) }); }
+    catch (er) { toast('That photo couldn\u2019t be read. Try a JPEG or PNG.', true); }
+  }
+  renderBC();
+});
+async function storePhoto(blob) {
+  if (assets) { try { const r = await assets.upload(blob, { type: 'image/jpeg' }); return { id: r.id }; } catch (er) {} }
+  return { d: await toDataURL(await shrink(blob, 600, .5)) };
+}
+async function saveBitCheck() {
+  const btn = $('#bcSave'); bc.busy = true; btn.disabled = true; btn.textContent = bc.photos.length ? 'Saving photos…' : 'Saving…';
+  try {
+    const photos = []; for (const p of bc.photos) photos.push(await storePhoto(p.blob));
+    await addEntry({ type: 'bitcheck', results: BITCHECK.map((q, i) => ({ item: q[0], ok: bc.r[i] === 'ok' })), failed: BITCHECK.filter((_, i) => bc.r[i] === 'no').map(q => q[0]), condition: bc.cond, note: $('#bcNote').value.trim(), photos, bitId: hasBit() ? S.current.bitId : null, sheetsAt: hasBit() ? sheetsOnBit() : null });
+    bc.photos.forEach(p => URL.revokeObjectURL(p.url)); bc.r = {}; bc.cond = ''; bc.photos = []; $('#bcNote').value = '';
+    toast('Bit check logged');
+  } catch (er) { toast(er && er.code === 'quota_exceeded' ? 'Log is full: export and clear old entries' : 'Not saved. Try again.', true); }
+  bc.busy = false; renderStep();
+}
+let lbPhoto = null;
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-view-photo]'); if (!t) return;
+  const k = t.dataset.viewPhoto, cut = k.lastIndexOf(':'), id = k.slice(0, cut), i = Number(k.slice(cut + 1));
+  const en = S.entries.find(x => String(x.id) === id), p = en && Array.isArray(en.photos) ? en.photos[i] : null, src = photoSrc(p);
+  if (!src) return;
+  lbPhoto = { src, name: 'bit-check-' + dayKey(en.at) + '-' + (i + 1) + '.jpg' };
+  $('#lbImg').src = src; $('#lbCap').textContent = 'Bit check · ' + dt(en.at) + ' · ' + who(en); $('#lightbox').hidden = false;
+});
+$('#lbShare').hidden = !navigator.canShare;
+$('#lbShare').addEventListener('click', async () => {
+  if (!lbPhoto) return;
+  try { const blob = await (await fetch(lbPhoto.src)).blob(); const file = new File([blob], lbPhoto.name, { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: lbPhoto.name }); else toast('Sharing isn\u2019t available on this phone', true); }
+  catch (er) { if (!er || er.name !== 'AbortError') toast('Couldn\u2019t share the photo', true); }
+});
+$('#lbClose').addEventListener('click', () => { $('#lightbox').hidden = true; $('#lbImg').removeAttribute('src'); lbPhoto = null; });
 async function logSheets(n, btn) {
   if (!(n > 0)) { toast('Enter how many sheets', true); return; }
   btn.disabled = true;
@@ -664,7 +777,7 @@ function renderDash() {
     ['Rejects today', rej, rej ? 'See History' : 'None', rej ? 'bad' : 'ok'],
     ['Downtime today', dn + ' min', dn ? 'See History' : 'None', dn ? 'warn' : 'ok'],
     ['Spoilboard', sp ? S.current.spoilAction : '—', sp ? dt(sp) : 'No record', sp ? 'ok' : 'warn'],
-    ['Entries today', td.length, 'All types', 'ok']
+    (() => { const lb = S.entries.find(e => e.type === 'bitcheck'); return ['Last bit check', lb ? (lb.condition === 'Replace' ? 'Replace' : lb.condition) : '—', lb ? dt(lb.at) + ' · ' + who(lb) : 'No checks yet', lb ? (lb.condition === 'Replace' ? 'bad' : lb.condition === 'Worn' ? 'warn' : 'ok') : 'warn']; })()
   ];
   $('#dashTiles').innerHTML = t.map(x => `<div class="stat ${x[3]}"><small>${esc(x[0])}</small><b class="mono">${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('');
   const r = S.entries.slice(0, 8);
@@ -726,7 +839,7 @@ function load() {
 }
 function persist() {
   try { localStorage.setItem('neopodcnc.entries', JSON.stringify(S.entries)); localStorage.setItem('neopodcnc.current', JSON.stringify(S.current)); }
-  catch (e) { toast('Phone storage is full: send the CSV and delete old entries', true); }
+  catch (e) { toast('Phone storage is full: send the CSV and photos, then delete old entries', true); throw Object.assign(new Error('full'), { code: 'quota_exceeded' }); }
 }
 
 drawCubes(); tickClock(); setInterval(tickClock, 15000);
